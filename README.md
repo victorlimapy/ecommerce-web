@@ -1,4 +1,4 @@
-# E-commerce Web — Pessoa 1: Banco de Dados + API Base
+# E-commerce Web — Banco de Dados + API Base
 
 Backend em Node.js + Express com PostgreSQL. Esta entrega cobre o banco de dados, o CRUD de produtos e categorias, o gerenciamento de estoque e a infraestrutura de integração para as demais frentes.
 
