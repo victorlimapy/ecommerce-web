@@ -1,0 +1,15 @@
+{
+  "name": "ecommerce-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E-commerce Web: backend, loja e painel administrativo integrados",
+  "scripts": {
+    "setup": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

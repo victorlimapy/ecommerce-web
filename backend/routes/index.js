@@ -3,8 +3,9 @@ const db = require('../config/database');
 const createProductRoutes = require('./productRoutes');
 const createCategoryRoutes = require('./categoryRoutes');
 const createStockRoutes = require('./stockRoutes');
+const createExtensions = require('./extensions');
 
-const createRoutes = (auth) => {
+const createRoutes = (auth, { provisionalAuth = null, integrated = false } = {}) => {
   const router = express.Router();
 
   router.get('/health', async (req, res) => {
@@ -15,6 +16,10 @@ const createRoutes = (auth) => {
   router.use('/products', createProductRoutes(auth));
   router.use('/categories', createCategoryRoutes(auth));
   router.use('/stock', createStockRoutes(auth));
+
+  for (const extension of createExtensions({ auth, provisionalAuth, integrated })) {
+    router.use(extension.path, extension.router);
+  }
 
   return router;
 };

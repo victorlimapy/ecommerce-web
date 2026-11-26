@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ecommerce-web - Painel administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="login-card" novalidate>
+      <h1>ecommerce-web</h1>
+      <p>Painel administrativo. Entre com uma conta de administrador para gerenciar produtos, estoque e pedidos.</p>
+      <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>Senha</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+      <a class="link" href="../storefront/index.html">Voltar para a loja</a>
+    </form>
+  </main>
+
+  <div id="panel" class="shell" hidden>
+    <aside class="side">
+      <div class="brand">ecommerce-web<small>Administração</small></div>
+      <nav aria-label="Seções do painel">
+        <a href="#dashboard" data-route="dashboard">Visão geral</a>
+        <a href="#products" data-route="products">Produtos</a>
+        <a href="#categories" data-route="categories">Categorias</a>
+        <a href="#stock" data-route="stock">Estoque</a>
+        <a href="#movements" data-route="movements">Movimentações</a>
+        <a href="#orders" data-route="orders">Pedidos</a>
+      </nav>
+      <div class="side-foot">
+        <span id="user-name"></span>
+        <a href="../storefront/index.html">Ver loja</a>
+        <button id="logout" class="btn btn-small" type="button">Sair</button>
+      </div>
+    </aside>
+    <main class="content">
+      <header class="page-head"><h1 id="page-title"></h1></header>
+      <section id="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form id="modal-form" novalidate>
+      <header><h2 id="modal-title"></h2><button class="icon-btn" type="button" data-close aria-label="Fechar">&times;</button></header>
+      <div id="modal-body"></div>
+      <p id="modal-error" class="form-error" role="alert" hidden></p>
+      <footer><button class="btn" type="button" data-close>Cancelar</button><button id="modal-submit" class="btn btn-primary" type="submit"></button></footer>
+    </form>
+  </dialog>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="../shared/app-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/stock.js"></script>
+  <script src="js/movements.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

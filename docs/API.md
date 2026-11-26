@@ -32,7 +32,82 @@ Os exemplos de resposta abaixo foram gerados executando a API real sobre o seed.
 | 503 | Banco de dados indisponível |
 | 500 | Erro interno inesperado (sem detalhes técnicos na resposta) |
 
-**Autenticação:** rotas marcadas como *admin* exigem `Authorization: Bearer <token>` de um usuário com perfil `admin`. Hoje o middleware é provisório e responde 401 a tudo (ver `INTEGRACAO_PESSOA2.md`).
+**Autenticação:** endpoints públicos não exigem token. Endpoints protegidos exigem `Authorization: Bearer <token>`. As permissões administrativas são verificadas no backend com base no perfil atual do usuário no PostgreSQL.
+
+---
+
+## Autenticação e conta
+
+### POST /api/auth/register — público
+
+Cadastra um cliente. O perfil não pode ser escolhido pelo frontend: todo cadastro público recebe `role: "client"`.
+
+```json
+{
+  "name": "Maria da Silva",
+  "email": "maria@example.com",
+  "password": "senhaForte123"
+}
+```
+
+201 com `{ "token": "...", "user": { "id", "name", "email", "role", "created_at" } }`. A senha é armazenada com bcrypt. Nome, e-mail e senha são validados; senha deve possuir pelo menos 8 caracteres e no máximo 72 bytes. E-mail duplicado retorna 409.
+
+### POST /api/auth/login — público
+
+```json
+{ "email": "admin@loja.com", "password": "Admin@123" }
+```
+
+200 com `{ "token": "...", "user": { "id", "name", "email", "role", "created_at" } }`. E-mail não diferencia maiúsculas/minúsculas. Credenciais incorretas retornam 401 com a mesma mensagem, independentemente de o e-mail existir.
+
+### GET /api/auth/me — autenticado
+
+Envie `Authorization: Bearer <token>`. Responde `{ "user": { "id", "name", "email", "role" } }`. O middleware consulta novamente o banco a cada requisição, então usuário removido ou perfil alterado passa a valer imediatamente.
+
+O logout é feito pelo frontend descartando o token e os dados da sessão; não existe endpoint de logout porque a autenticação usa JWT sem sessão persistida no servidor.
+
+---
+
+## Pedidos
+
+O backend aceita somente identificadores de produtos e quantidades no corpo da compra. Preços, subtotal, desconto, total, situação e usuário são determinados no servidor a partir do banco de dados.
+
+### POST /api/orders — cliente/admin autenticado
+
+```json
+{
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 6, "quantity": 1 }
+  ]
+}
+```
+
+201 com os dados do pedido, incluindo `id`, `user_id`, `subtotal`, `discount_percent`, `discount`, `total`, `status`, `created_at` e `items`. Cada item contém `product_id`, `product_name`, `quantity`, `unit_price` e `line_total`.
+
+O backend bloqueia os produtos durante a confirmação, verifica estoque e situação, calcula os valores usando centavos e aplica 10% de desconto a partir de R$ 300,00 (configurável por `DISCOUNT_MIN_SUBTOTAL` e `DISCOUNT_PERCENT`). O pedido, seus itens, as saídas de estoque e o histórico de movimentações são gravados em uma única transação.
+
+Erros relevantes: 401 sem login; 400 para lista/campos inválidos; 422 para produto inexistente, inativo ou estoque insuficiente. A transação é revertida quando a compra não pode ser concluída.
+
+### GET /api/orders — autenticado
+
+Retorna somente os pedidos do usuário autenticado, do mais recente para o mais antigo. Aceita `limit` (padrão 50, máximo 200) e `offset` (padrão 0).
+
+### GET /api/orders/:id — proprietário ou administrador
+
+Retorna o pedido e os itens. Um cliente que tente consultar pedido de outra pessoa recebe 404, sem revelar que o identificador existe.
+
+### GET /api/admin/orders — administrador
+
+Lista pedidos de todos os clientes, incluindo `user_name` e `user_email`. Aceita `limit`, `offset`, `status` (`Concluído` ou `Cancelado`) e `user_id`.
+
+### GET /api/admin/orders/summary — administrador
+
+Retorna indicadores agregados: `total_orders`, `completed_orders`, `canceled_orders` e `revenue`.
+
+### GET /api/admin/orders/:id — administrador
+
+Consulta qualquer pedido, incluindo identificação do cliente e itens.
 
 ---
 
@@ -54,7 +129,7 @@ Contrato do produto:
 }
 ```
 
-`price` e `stock` são sempre números. `category_name` é um campo adicional (ver `DECISOES.md`); os campos do contrato original continuam todos presentes.
+`price` e `stock` são sempre números. `category_name` é um campo adicional; os campos do contrato original continuam todos presentes.
 
 ### GET /api/products — público
 
@@ -337,12 +412,15 @@ Em todas as operações de escrita: `quantity` deve ser inteiro maior que 0 (nul
 
 | Tela | Endpoint |
 | --- | --- |
-| Indicadores | `GET /api/stock/summary` (total de pedidos virá da Pessoa 2) |
+| Indicadores | `GET /api/stock/summary` e `GET /api/admin/orders/summary` |
 | Lista de produtos (inclui inativos) | `GET /api/products?include_inactive=true` |
 | Cadastrar / editar / desativar | `POST`, `PUT`, `DELETE /api/products` |
 | Categorias | `GET /api/categories?include_inactive=true`, `POST`, `PUT`, `DELETE` |
 | Saldos e destaque de estoque baixo | `GET /api/stock` (campo `status`) |
 | Entrada / saída / ajuste | `POST /api/stock/entries`, `/exits`, `/adjustments` |
 | Histórico | `GET /api/stock/movements` |
+| Pedidos | `GET /api/admin/orders`, `GET /api/admin/orders/:id` |
+
+**Pessoa 2 (autenticação e pedidos):** cadastro/login JWT, `GET /api/auth/me`, criação de pedidos em `POST /api/orders` e consulta protegida por proprietário. O painel administrativo usa os endpoints `/api/admin/orders*`.
 
 Trate 401 (sem login) e 403 (não é admin) redirecionando para o login ou mostrando acesso negado.

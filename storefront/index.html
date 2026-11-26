@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NovaStore | Tecnologia para você</title>
+<style>
+      :root {
+        font-family: Inter, Arial, sans-serif;
+        color: #172036;
+        background: #f5f7fc;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: #10182b;
+        color: white;
+        box-shadow: 0 5px 22px #11182724;
+      }
+
+      .top {
+        max-width: 1200px;
+        margin: auto;
+        padding: 19px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+      }
+
+      .logo {
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -1px;
+      }
+
+      .logo span {
+        color: #8d8bff;
+      }
+
+      nav {
+        display: flex;
+        gap: 24px;
+      }
+
+      nav a {
+        color: #e4e9ff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      nav a:hover {
+        color: #aaa7ff;
+      }
+
+      .cart-link {
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: #7167ee;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: auto;
+        padding: 25px 24px 70px;
+      }
+
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+        padding: 54px 50px;
+        border-radius: 24px;
+        background: linear-gradient(115deg, #302b83, #6656e8 55%, #8b7ef6);
+        color: #fff;
+      }
+
+      .hero small {
+        font-weight: 700;
+        letter-spacing: 3px;
+      }
+
+      .hero h1 {
+        max-width: 600px;
+        margin: 15px 0;
+        font-size: clamp(30px, 4vw, 54px);
+        line-height: 1.07;
+      }
+
+      .hero p {
+        max-width: 500px;
+        color: #e7e5ff;
+        font-size: 17px;
+      }
+
+      .hero a {
+        display: inline-block;
+        margin-top: 13px;
+        padding: 13px 20px;
+        border-radius: 11px;
+        background: white;
+        color: #4034a3;
+        text-decoration: none;
+        font-weight: 800;
+      }
+
+      .hero-art {
+        font-size: 115px;
+        filter: drop-shadow(0 14px 10px #22175d70);
+        transform: rotate(-13deg);
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 38px 0 18px;
+      }
+
+      .section-title h2 {
+        margin: 0;
+        font-size: 28px;
+      }
+
+      .muted {
+        color: #69738a;
+      }
+
+      .filters {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .filters input,
+      .filters select {
+        padding: 15px 16px;
+        border: 1px solid #dfe4ef;
+        border-radius: 12px;
+        background: white;
+        outline: none;
+      }
+
+      .filters input {
+        flex: 1;
+      }
+
+      .filters select {
+        min-width: 210px;
+      }
+
+      .shop-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        gap: 24px;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .product-card,
+      .cart-panel {
+        overflow: hidden;
+        border: 1px solid #e9edf6;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 8px 28px #24335b0a;
+      }
+
+      .product-image {
+        height: 155px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg, #eef0ff, #e2e7ff);
+        font-size: 75px;
+      }
+
+      .product-image img {
+        width: 100%;
+        height: 100%;
+        padding: 15px;
+        object-fit: contain;
+      }
+
+      .product-content {
+        padding: 18px;
+      }
+
+      .category-label {
+        color: #7068d7;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .product-content h3 {
+        min-height: 43px;
+        margin: 10px 0;
+        font-size: 18px;
+      }
+
+      .price {
+        margin: 12px 0;
+        color: #252b42;
+        font-size: 23px;
+        font-weight: 900;
+      }
+
+      .stock {
+        margin: 0 0 15px;
+        color: #3d8567;
+        font-size: 13px;
+      }
+
+      .stock.out {
+        color: #d34557;
+      }
+
+      .primary {
+        width: 100%;
+        padding: 12px 14px;
+        border: 0;
+        border-radius: 11px;
+        background: #6258e9;
+        color: white;
+        font-weight: 800;
+      }
+
+      .primary:hover {
+        background: #4d43d0;
+      }
+
+      .primary:disabled {
+        background: #bdc2d2;
+        cursor: not-allowed;
+      }
+
+      .cart-panel {
+        position: sticky;
+        top: 95px;
+        padding: 22px;
+      }
+
+      .cart-panel h2 {
+        margin: 0 0 6px;
+        font-size: 22px;
+      }
+
+      .cart-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f7;
+      }
+
+      .cart-item strong {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .cart-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cart-controls input {
+        width: 65px;
+        padding: 8px;
+        border: 1px solid #dfe4ef;
+        border-radius: 8px;
+      }
+
+      .remove {
+        padding: 9px;
+        border: 0;
+        border-radius: 8px;
+        background: #fff0f1;
+        color: #bd354d;
+      }
+
+      .totals {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid #e8ebf3;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin: 13px 0;
+      }
+
+      .total-final {
+        padding-top: 16px;
+        border-top: 1px solid #e8ebf3;
+        font-size: 21px;
+        font-weight: 900;
+      }
+
+      .clear {
+        width: 100%;
+        margin-top: 12px;
+        padding: 11px;
+        border: 1px solid #e0e3ed;
+        border-radius: 10px;
+        background: white;
+      }
+
+      .notice {
+        color: #69738a;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .status {
+        min-height: 16px;
+        color: #6860bc;
+        font-size: 13px;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        padding: 35px;
+        border: 1px dashed #cdd4e6;
+        border-radius: 15px;
+        background: white;
+        color: #6b758a;
+        text-align: center;
+      }
+
+      footer {
+        padding: 25px;
+        border-top: 1px solid #e5e8f1;
+        color: #8a91a2;
+        text-align: center;
+      }
+
+      @media (max-width: 1050px) {
+        .products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .shop-layout {
+          grid-template-columns: minmax(0, 1fr) 300px;
+        }
+      }
+
+      @media (max-width: 740px) {
+        .shop-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .cart-panel {
+          position: static;
+        }
+
+        .hero {
+          padding: 35px 25px;
+        }
+
+        .hero-art {
+          display: none;
+        }
+
+        .filters {
+          flex-direction: column;
+        }
+
+        .filters select {
+          min-width: 0;
+        }
+
+        .top {
+          padding: 16px;
+        }
+
+        .logo {
+          font-size: 21px;
+        }
+
+        nav {
+          gap: 10px;
+          font-size: 13px;
+        }
+
+        .products {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 440px) {
+        .products {
+          grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+          font-size: 34px;
+        }
+      }
+
+      .account-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+      .account-name { color: #e4e9ff; font-size: 13px; font-weight: 700; }
+      .account-button { padding: 9px 13px; border: 1px solid #dfe4ef; border-radius: 10px; background: #fff; color: #303750; font-weight: 700; }
+      .primary-account { border-color: #7167ee; background: #7167ee; color: #fff; }
+      .secondary-account { border-color: #526078; background: transparent; color: #e4e9ff; }
+      .account-button:disabled, button:disabled { opacity: .6; cursor: not-allowed; }
+      .modal-open { overflow: hidden; }
+      .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: #10182bb8; }
+      .overlay[hidden] { display: none; }
+      .dialog-card { width: min(560px, 100%); max-height: min(90vh, 850px); overflow-y: auto; padding: 26px; border: 1px solid #e6e9f2; border-radius: 20px; background: #fff; box-shadow: 0 25px 80px #080e1f55; }
+      .dialog-card.wide { width: min(760px, 100%); }
+      .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+      .dialog-heading h2 { margin: 0; font-size: 25px; }
+      .icon-close { width: 38px; height: 38px; border: 0; border-radius: 10px; background: #f0f2f8; color: #303750; font-size: 22px; }
+      .form-fields { display: grid; gap: 14px; }
+      .form-field { display: grid; gap: 7px; color: #39435a; font-size: 14px; font-weight: 700; }
+      .form-field input { width: 100%; padding: 13px 14px; border: 1px solid #dfe4ef; border-radius: 10px; outline-color: #7167ee; font-weight: 400; }
+      .form-field[hidden] { display: none; }
+      .form-error { min-height: 18px; color: #c13b51; font-size: 13px; line-height: 1.5; }
+      .dialog-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+      .dialog-actions .primary { width: auto; min-width: 155px; }
+      .link-button { padding: 10px 0; border: 0; background: none; color: #5047c7; font-weight: 700; text-align: left; }
+      .checkout-line, .order-line { padding: 9px 0; border-bottom: 1px solid #edf0f7; color: #46516a; }
+      .checkout-totals { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e8ebf3; }
+      .checkout-totals p { display: flex; justify-content: space-between; margin: 11px 0; }
+      .checkout-totals .checkout-final { font-size: 21px; font-weight: 900; }
+      .order-card { margin: 14px 0; padding: 17px; border: 1px solid #e8ebf3; border-radius: 14px; background: #fff; }
+      .order-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+      .order-status { padding: 5px 9px; border-radius: 20px; background: #eef7f2; color: #327653; font-size: 12px; font-weight: 800; }
+      .order-card p { margin: 8px 0; color: #59647a; }
+      .order-card .order-total { color: #202a43; font-size: 18px; font-weight: 900; }
+      .order-details { margin: 10px 0; }
+      .order-details[hidden] { display: none; }
+      .confirmation { padding: 16px 0; text-align: center; }
+      .confirmation h3 { color: #28754f; font-size: 23px; }
+      .confirmation-number { margin: 12px 0; font-size: 30px; font-weight: 900; color: #5148c7; }
+      @media (max-width: 740px) {
+        .top { align-items: flex-start; flex-direction: column; }
+        nav { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+        .account-actions { justify-content: flex-start; }
+        .dialog-card { padding: 20px; }
+        .account-name { width: 100%; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="top">
+        <div class="logo">NOVA<span>STORE</span></div>
+        <nav>
+          <a href="#inicio">Início</a>
+          <a href="#catalogo">Produtos</a>
+          <a class="cart-link" href="#carrinho">
+            🛒 Carrinho <span id="contador">0</span>
+          </a>
+          <div class="account-actions" id="area-usuario" aria-live="polite"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="hero">
+        <div>
+          <small>TECNOLOGIA &amp; INOVAÇÃO</small>
+          <h1>Seu próximo upgrade começa aqui.</h1>
+          <p>
+            Produtos para deixar seu setup mais completo, com praticidade e
+            ótimas escolhas.
+          </p>
+          <a href="#catalogo">Explorar produtos →</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">🎧</div>
+      </section>
+
+      <div class="section-title" id="catalogo">
+        <div>
+          <h2>Explore nossos produtos</h2>
+          <span class="muted">Encontre o que combina com você</span>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input
+          id="busca"
+          type="search"
+          placeholder="🔎 Buscar produtos pelo nome..."
+        >
+        <select id="categoria" aria-label="Filtrar por categoria">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+
+      <div class="shop-layout">
+        <section>
+          <p class="status" id="mensagem-produtos" role="status"></p>
+          <div class="products" id="lista-produtos"></div>
+        </section>
+
+        <aside id="carrinho" class="cart-panel">
+          <h2>🛒 Meu carrinho</h2>
+          <p class="muted" style="margin-top: 0">Resumo da sua compra</p>
+          <p
+            id="mensagem-carrinho"
+            class="status"
+            role="status"
+          ></p>
+          <div id="lista-carrinho"></div>
+
+          <div class="totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <strong id="subtotal">R$ 0,00</strong>
+            </div>
+            <div class="total-row">
+              <span>Desconto</span>
+              <strong id="desconto">R$ 0,00</strong>
+            </div>
+            <div class="total-row total-final">
+              <span>Total</span>
+              <span id="total">R$ 0,00</span>
+            </div>
+          </div>
+
+          <button class="clear" id="limpar">Limpar carrinho</button>
+          <button class="primary checkout-button" id="finalizar-compra" type="button" disabled>Finalizar compra</button>
+          <p class="notice">🎁 10% de desconto em compras a partir de R$ 300,00.</p>
+        </aside>
+      </div>
+    </main>
+
+
+    <div class="overlay" id="modal-autenticacao" hidden>
+      <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="titulo-autenticacao">
+        <div class="dialog-heading">
+          <h2 id="titulo-autenticacao">Acesse sua conta</h2>
+          <button class="icon-close" id="fechar-autenticacao" type="button" aria-label="Fechar">×</button>
+        </div>
+        <form id="form-autenticacao" novalidate>
+          <div class="form-fields">
+            <label class="form-field" id="campo-nome" hidden>Nome completo
+              <input id="nome" name="name" type="text" maxlength="120" autocomplete="name" placeholder="Seu nome completo">
+            </label>
+            <label class="form-field">E-mail
+              <input id="email" name="email" type="email" maxlength="255" autocomplete="email" required placeholder="voce@exemplo.com">
+            </label>
+            <label class="form-field">Senha
+              <input id="senha" name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required placeholder="Sua senha">
+            </label>
+            <label class="form-field" id="campo-confirmar-senha" hidden>Confirmar senha
+              <input id="confirmar-senha" name="password_confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Repita sua senha">
+            </label>
+          </div>
+          <p class="form-error" id="erro-autenticacao" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="primary" id="enviar-autenticacao" type="submit">Entrar</button>
+            <button class="link-button" id="alternar-autenticacao" type="button">Ainda não tenho conta. Criar cadastro</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="modal-checkout" hidden>
+      <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="titulo-checkout">
+        <div class="dialog-heading">
+          <h2 id="titulo-checkout">Finalizar compra</h2>
+          <button class="icon-close" id="fechar-checkout" type="button" aria-label="Fechar">×</button>
+        </div>
+        <div id="resumo-checkout">
+          <p class="muted">Confira os produtos e valores antes de confirmar. O servidor validará novamente preços e estoque.</p>
+          <div id="itens-checkout"></div>
+          <div class="checkout-totals">
+            <p><span>Subtotal</span><strong id="checkout-subtotal">R$ 0,00</strong></p>
+            <p><span>Desconto</span><strong id="checkout-desconto">R$ 0,00</strong></p>
+            <p class="checkout-final"><span>Total</span><strong id="checkout-total">R$ 0,00</strong></p>
+          </div>
+          <p class="form-error" id="erro-checkout" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="primary" id="confirmar-pedido" type="button">Confirmar pedido</button>
+          </div>
+        </div>
+        <div class="confirmation" id="confirmacao-pedido" hidden>
+          <h3>Compra realizada com sucesso!</h3>
+          <p>Seu pedido foi registrado no sistema.</p>
+          <p class="confirmation-number" id="numero-pedido"></p>
+          <p id="valores-pedido-confirmado" class="muted"></p>
+          <button class="primary" id="ver-pedidos-confirmacao" type="button">Consultar meus pedidos</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="overlay" id="modal-pedidos" hidden>
+      <section class="dialog-card wide" role="dialog" aria-modal="true" aria-labelledby="titulo-pedidos">
+        <div class="dialog-heading">
+          <h2 id="titulo-pedidos">Meus pedidos</h2>
+          <button class="icon-close" id="fechar-pedidos" type="button" aria-label="Fechar">×</button>
+        </div>
+        <div id="lista-pedidos" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer>© 2026 NovaStore · Projeto E-commerce Web</footer>
+    <script src="../shared/app-config.js"></script>
+    <script src="script.js" defer></script>
+  </body>
+</html>

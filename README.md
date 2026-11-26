@@ -1,62 +1,59 @@
-# E-commerce Web — Banco de Dados + API Base
+# E-commerce Web — aplicação integrada com banco de dados e API
 
-Backend em Node.js + Express com PostgreSQL. Esta entrega cobre o banco de dados, o CRUD de produtos e categorias, o gerenciamento de estoque e a infraestrutura de integração para as demais frentes.
+Projeto de loja virtual desenvolvido com HTML, CSS e JavaScript no frontend, Node.js + Express na API e PostgreSQL no banco de dados. O sistema reúne catálogo, carrinho, cadastro/login, pedidos, gerenciamento de produtos, categorias e estoque, além do painel administrativo.
 
 ## Estrutura
 
-```
+```text
 ecommerce-web/
+├── storefront/                 loja: catálogo, filtros e carrinho
+├── admin-panel/                painel: dashboard, produtos, estoque e pedidos
+├── shared/app-config.js        configuração compartilhada dos frontends
 ├── database/
-│   ├── schema.sql              estrutura (tabelas, chaves, índices, triggers)
-│   └── seed.sql                dados iniciais (categorias, 10 produtos, admin e cliente)
+│   ├── schema.sql               estrutura relacional
+│   └── seed.sql                 categorias, produtos e usuários de demonstração
 ├── backend/
-│   ├── server.js               inicia o servidor
-│   ├── app.js                  monta o Express (middlewares, rotas, erros)
-│   ├── .env.example
-│   ├── config/                 env.js (variáveis) e database.js (pool + transação)
-│   ├── routes/                 URL → controlador
-│   ├── controllers/            lê a requisição, chama o serviço, responde
-│   ├── validators/             valida e limpa os dados recebidos
-│   ├── services/               regras de negócio e SQL
-│   ├── middleware/             auth.js (provisório), errorHandler.js
-│   ├── utils/                  AppError.js, validation.js, money.js (dinheiro em centavos)
-│   └── tests/                  testes automatizados (159)
+│   ├── app.js                   configuração do Express
+│   ├── server.js                inicialização e verificações
+│   ├── config/                  ambiente e conexão/transações PostgreSQL
+│   ├── controllers/             controladores HTTP
+│   ├── middleware/              JWT, autorização, arquivos estáticos e erros
+│   ├── routes/                  rotas de produtos, categorias, estoque, auth e pedidos
+│   ├── services/                regras de negócio e SQL
+│   ├── validators/              validação de entradas
+│   ├── utils/                    validação, erros e cálculos monetários
+│   └── tests/                   testes automatizados
 └── docs/
-    ├── API.md                  referência dos endpoints, com exemplos reais
-    ├── INTEGRACAO_PESSOA2.md   contrato com a Pessoa 2
-    ├── CREDENCIAIS_DEMO.md     usuários de demonstração
-    ├── DECISOES.md             decisões que a equipe precisa validar
-    └── GUIA_DE_ESTUDO.md       como tudo funciona (para a apresentação)
+    ├── API.md                   referência de endpoints
+    ├── INTEGRACAO.md            arquitetura e decisões de integração
+    └── CREDENCIAIS_DEMO.md      usuários de demonstração
 ```
 
 ## Requisitos
 
 - Node.js 22 ou superior
-- PostgreSQL 14 ou superior, com o cliente `psql` disponível no terminal
+- PostgreSQL 14 ou superior
+- Cliente `psql` disponível no terminal para preparar o banco
 
 ## Instalação (Windows / PowerShell)
 
-Convenção: todos os passos partem da **raiz do projeto**, a pasta `ecommerce-web` que contém `backend`, `database` e `docs`. Abra o PowerShell nela (ou rode `cd` até ela) antes do passo 1. Cada passo entra na pasta de que precisa com `Push-Location` e volta para a raiz com `Pop-Location`, então a ordem dos passos não importa para o diretório em que você está.
+Execute os comandos a partir da pasta raiz do projeto, que contém `backend`, `database` e `storefront`.
 
-Se o `psql` não for reconhecido, adicione a pasta `bin` do PostgreSQL ao `PATH` (por exemplo `C:\Program Files\PostgreSQL\16\bin`) ou chame o executável pelo caminho completo. O `psql` pedirá a senha do usuário `postgres` a cada comando; para não digitar várias vezes, defina `$env:PGPASSWORD = "sua_senha"` apenas na sessão atual.
-
-1. Instale as dependências do backend:
+1. Instale as dependências:
 
 ```powershell
-Push-Location backend
-npm install
-Pop-Location
+npm run setup
 ```
 
-2. Crie o arquivo de ambiente:
+2. Crie o arquivo de ambiente e ajuste a senha do PostgreSQL e o segredo JWT:
 
 ```powershell
 Copy-Item backend\.env.example backend\.env
 ```
 
-Edite `backend\.env` e ajuste `DB_PASSWORD` (e `DB_USER`, `DB_PORT` se forem diferentes).
+Edite `backend\.env`. Configure `DB_PASSWORD` e substitua `JWT_SECRET` por um segredo aleatório com pelo menos 16 caracteres. Em produção, não reutilize o segredo de demonstração.
 
-3. Crie o banco, a estrutura e os dados iniciais, executando os scripts a partir da raiz (os caminhos `database/...` são relativos a ela):
+3. Crie o banco e aplique a estrutura/dados iniciais:
 
 ```powershell
 $env:PGCLIENTENCODING = "UTF8"
@@ -65,82 +62,74 @@ psql -U postgres -d ecommerce -v ON_ERROR_STOP=1 -f database/schema.sql
 psql -U postgres -d ecommerce -v ON_ERROR_STOP=1 -f database/seed.sql
 ```
 
-`PGCLIENTENCODING` evita que acentos (Informática, Áudio) sejam gravados com caracteres trocados no Windows.
+> **Atenção:** `database/schema.sql` começa removendo as tabelas existentes. Use-o somente para criar/recriar o banco de desenvolvimento; não execute em um banco com dados que deseja preservar.
 
-> Atenção: `schema.sql` começa apagando as tabelas existentes (`DROP TABLE`). É proposital, para você recriar o banco do zero quando quiser. Não rode em um banco com dados que precisa manter.
-
-4. Inicie o backend (o terminal fica ocupado pelo servidor; abra outro PowerShell, também na raiz, para o passo 5):
+4. Inicie API, loja e painel:
 
 ```powershell
-Push-Location backend
 npm start
 ```
 
-Saída esperada:
+Acesse:
 
-```
-API em execução: http://localhost:3000/api
-Banco de dados conectado: ecommerce@localhost:5432
-```
+- Loja: `http://localhost:3000/storefront/`
+- Painel: `http://localhost:3000/admin-panel/`
+- API: `http://localhost:3000/api`
 
-Para encerrar o servidor, pressione `Ctrl+C` e depois volte à raiz com `Pop-Location`. Para recarregar automaticamente ao editar arquivos, use `npm run dev` no lugar de `npm start`.
+O backend também serve os arquivos do frontend, portanto a configuração padrão usa a mesma origem.
 
-5. Verifique (em outro terminal):
+## Usuários de demonstração
 
-```powershell
-curl.exe http://localhost:3000/api/health
-curl.exe http://localhost:3000/api/products
-curl.exe http://localhost:3000/api/categories
-```
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Administrador | `admin@loja.com` | `Admin@123` |
+| Cliente | `cliente@loja.com` | `Cliente@123` |
 
-No Windows PowerShell 5.1, `curl` sozinho é um apelido de `Invoke-WebRequest` e mostra uma resposta diferente; use `curl.exe` como acima, ou `Invoke-RestMethod http://localhost:3000/api/products`.
+As contas são criadas pelo `database/seed.sql`. As senhas ficam armazenadas como hashes bcrypt. Use essas credenciais apenas na avaliação local.
 
-## Variáveis de ambiente
+## Variáveis de ambiente principais
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `PORT` | 3000 | Porta da API (contrato da equipe: 3000) |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | localhost, 5432, postgres, —, ecommerce | Conexão com o PostgreSQL |
-| `LOW_STOCK_THRESHOLD` | 5 | Estoque menor ou igual a este valor é "baixo" |
+| `PORT` | `3000` | Porta HTTP |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `localhost`, `5432`, `postgres`, —, `ecommerce` | Conexão PostgreSQL |
+| `JWT_SECRET` | definido no `.env.example` | Segredo de assinatura JWT; obrigatório em produção e com pelo menos 16 caracteres |
+| `JWT_EXPIRES_IN` | `8h` | Validade do token |
+| `DISCOUNT_MIN_SUBTOTAL` | `300` | Subtotal mínimo para desconto |
+| `DISCOUNT_PERCENT` | `10` | Percentual de desconto |
+| `LOW_STOCK_THRESHOLD` | `5` | Limite para indicar estoque baixo |
+| `APP_TIMEZONE` | `America/Sao_Paulo` | Fuso usado nos filtros de datas do estoque |
 | `CORS_ORIGIN` | `*` | Origens permitidas, separadas por vírgula |
-| `APP_TIMEZONE` | `America/Sao_Paulo` | Fuso usado para interpretar datas sem horário nos filtros do histórico de estoque (`from`, `to`). Precisa ser um nome IANA válido |
+| `SERVE_FRONTEND` | `true` | Serve loja, painel e configuração compartilhada |
 
-## Comportamento na inicialização
+Por compatibilidade com uma versão anterior, `AUTH_TOKEN_SECRET` e `AUTH_TOKEN_TTL` ainda são aceitos como alternativas para `JWT_SECRET` e `JWT_EXPIRES_IN`.
 
-Antes de abrir a porta HTTP, o servidor verifica a conexão com o PostgreSQL, se `APP_TIMEZONE` é válido e se as 6 tabelas existem. Se algo falhar, ele mostra uma mensagem clara, **não inicia o servidor HTTP** e termina com código de saída 1. Exemplo:
+## Funcionalidades de autenticação e pedidos
 
-```
-[ERRO] Não foi possível conectar ao PostgreSQL (localhost:5432, banco "ecommerce", usuário "postgres").
-O PostgreSQL recusou a conexão. Verifique se o serviço está em execução e se DB_HOST e DB_PORT estão corretos.
-O servidor HTTP não foi iniciado.
-```
+- Cadastro público cria somente usuários com perfil `client`.
+- Login verifica a senha com bcrypt e emite JWT.
+- O middleware valida o token e consulta o usuário no banco em cada requisição protegida.
+- Clientes consultam apenas os próprios pedidos; administradores consultam todos em `/api/admin/orders`.
+- A confirmação do pedido recalcula preço, desconto e total com dados do banco.
+- Pedido, itens, baixa do estoque e movimentações são confirmados na mesma transação PostgreSQL.
+- O painel administrativo usa endpoints restritos para listar pedidos e consultar os indicadores agregados.
 
-Mensagens específicas existem para: servidor desligado, usuário ou senha inválidos, banco inexistente, banco sem as tabelas (execute `schema.sql` e `seed.sql`), fuso inválido e porta HTTP já em uso. A senha do banco nunca é exibida.
+A loja oferece cadastro e login de clientes, recuperação da sessão por `GET /api/auth/me`, logout local, preservação do carrinho durante a autenticação, resumo de checkout, confirmação do pedido e histórico com consulta de detalhes.
+
+Se a API estiver indisponível, a loja informa o problema e não substitui os produtos reais por dados fictícios. Os itens que já estavam no carrinho permanecem salvos no navegador até a próxima conexão. O checkout envia somente identificadores e quantidades; o backend continua sendo a fonte definitiva de preços, desconto, disponibilidade e total.
+
+O painel administrativo valida a sessão armazenada com `GET /api/auth/me` antes de exibir suas funcionalidades.
+
+Consulte `docs/API.md` para payloads, respostas e regras de acesso e `docs/INTEGRACAO.md` para o fluxo completo.
 
 ## Testes automatizados
 
 ```powershell
-Push-Location backend
 npm test
-Pop-Location
 ```
 
-Os testes usam um banco separado, `ecommerce_test` (nome derivado de `DB_NAME`), criado e recriado automaticamente a partir de `schema.sql` e `seed.sql`. O seu banco `ecommerce` não é tocado. O usuário do PostgreSQL precisa ter permissão para criar bancos (o `postgres` tem).
+Os testes usam um banco separado com sufixo `_test`, recriado a partir de `schema.sql` e `seed.sql`; o banco `ecommerce` não é usado pelos testes. O usuário PostgreSQL precisa ter permissão para criar o banco de teste. A suíte cobre produtos, categorias, estoque, concorrência, transações, autenticação JWT, autorização, cadastro, pedidos, desconto, atomicidade e integração dos frontends.
 
-Cobertura: consulta pública, filtros e busca (incluindo tentativa de SQL injection), CRUD de produtos e categorias, desativação, estoque (entrada, saída, ajuste, histórico), validações, códigos HTTP, autorização (sem login, cliente comum, admin), concorrência e atomicidade das transações. Na revisão corretiva foram acrescentados:
+## Segurança
 
-| Arquivo de teste | O que comprova |
-| --- | --- |
-| `movementDates.test.js` | Filtro de datas do histórico: dia inteiro em `to`, fuso configurável, dia de 25 horas, instantes com deslocamento, datas inexistentes e intervalos invertidos |
-| `categoryConcurrency.test.js` | Desativação de categoria x criação, ativação e movimentação de produto; resultado sempre consistente; sem deadlock |
-| `server.test.js` | Inicialização: banco fora do ar, usuário ou banco inexistente, banco sem tabelas, fuso inválido, porta ocupada e inicialização normal com encerramento limpo |
-| `money.test.js` | Aritmética em centavos, colunas `NUMERIC` sem perda, valores limite ponta a ponta e restrição `total = subtotal - desconto` |
-| `dbGuarantees.test.js` | O que o banco recusa sozinho (estrutural) x o que só os serviços e as transações garantem (operacional) |
-| `errorHandler.test.js` | Classificação dos erros do banco em 400, 409, 422, 500 e 503 |
-
-Os testes de inicialização que enviam `SIGTERM` são ignorados no Windows. Eles verificam o comportamento do servidor em Linux; a execução no Windows ainda não foi feita.
-
-## Autorização enquanto a Pessoa 2 não entrega
-
-`backend/middleware/auth.js` é provisório e **nega o acesso** (401) a toda rota administrativa. Consultas públicas funcionam normalmente. Detalhes e como conectar o JWT em `docs/INTEGRACAO_PESSOA2.md`.
-
+Não publique `backend/.env`, senhas, tokens ou segredos reais. O `.env.example` é apenas um modelo para desenvolvimento. Em produção, use HTTPS, um `JWT_SECRET` forte e exclusivo, credenciais de banco próprias e origens CORS explicitamente permitidas.

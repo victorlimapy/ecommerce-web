@@ -142,6 +142,21 @@ describe('Inicialização do servidor: falhas', () => {
       overrides: async () => ({ APP_TIMEZONE: 'Marte/Phobos' }),
       expected: ['APP_TIMEZONE inválido', 'Marte/Phobos'],
     },
+    {
+      name: 'login provisório com NODE_ENV=production',
+      overrides: async () => ({ NODE_ENV: 'production', AUTH_MODE: 'provisional' }),
+      expected: ['AUTH_MODE=provisional não pode ser usado com NODE_ENV=production'],
+    },
+    {
+      name: 'AUTH_MODE desconhecido',
+      overrides: async () => ({ AUTH_MODE: 'jwt-magico' }),
+      expected: ['AUTH_MODE inválido', 'jwt-magico'],
+    },
+    {
+      name: 'AUTH_TOKEN_SECRET curto demais',
+      overrides: async () => ({ AUTH_MODE: 'provisional', AUTH_TOKEN_SECRET: 'curto' }),
+      expected: ['AUTH_TOKEN_SECRET deve ter pelo menos 16 caracteres'],
+    },
   ];
 
   for (const scenario of cases) {

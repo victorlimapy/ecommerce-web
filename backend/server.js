@@ -115,6 +115,8 @@ async function abort(message) {
 }
 
 async function start() {
+  if (env.problems.length > 0) return abort(env.problems.join('\n'));
+
   try {
     await verifyDatabase();
   } catch (error) {
@@ -132,6 +134,13 @@ async function start() {
   registerShutdown(server);
   console.log(`API em execução: http://localhost:${env.port}/api`);
   console.log(`Banco de dados conectado: ${env.db.database}@${env.db.host}:${env.db.port}`);
+  if (env.frontend.serve) {
+    console.log(`Loja:   http://localhost:${env.port}/storefront/`);
+    console.log(`Painel: http://localhost:${env.port}/admin-panel/`);
+  }
+  if (env.auth.secretGenerated) {
+    console.warn('[AVISO] JWT_SECRET não definido: foi gerado um segredo temporário; as sessões serão encerradas ao reiniciar.');
+  }
   return undefined;
 }
 
