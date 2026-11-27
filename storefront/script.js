@@ -247,6 +247,26 @@ function mostrarProdutos() {
   }
 }
 
+function criarMiniaturaProduto(produto, pai, classe) {
+  const miniatura = criarElemento('div', undefined, pai, classe);
+  const iconeProduto = () => {
+    const nome = produto.name.toLowerCase();
+    miniatura.textContent = nome.includes('teclado') ? '⌨️' : nome.includes('mousepad') ? '🖥️' :
+      nome.includes('mouse') ? '🖱️' : nome.includes('fone') || nome.includes('headset') ? '🎧' :
+      nome.includes('webcam') ? '📷' : nome.includes('monitor') ? '🖥️' : '📦';
+  };
+  if (produto.image_url && /^https?:\/\//i.test(produto.image_url)) {
+    const imagem = criarElemento('img', undefined, miniatura);
+    imagem.src = produto.image_url;
+    imagem.alt = '';
+    imagem.loading = 'lazy';
+    imagem.onerror = () => { imagem.remove(); iconeProduto(); };
+  } else {
+    iconeProduto();
+  }
+  return miniatura;
+}
+
 function mostrarCarrinho() {
   const lista = $('lista-carrinho');
   lista.replaceChildren();
@@ -269,7 +289,11 @@ function mostrarCarrinho() {
     itensDisponiveis += 1;
     if (item.quantity > produto.stock) quantidadesValidas = false;
     subtotal += paraCentavos(produto.price) * item.quantity;
-    criarElemento('strong', produto.name + ' · ' + dinheiro(paraCentavos(produto.price)), bloco);
+    const resumo = criarElemento('div', undefined, bloco, 'cart-item-summary');
+    criarMiniaturaProduto(produto, resumo, 'cart-item-image');
+    const detalhes = criarElemento('div', undefined, resumo, 'cart-item-details');
+    criarElemento('strong', produto.name, detalhes, 'cart-item-name');
+    criarElemento('span', dinheiro(paraCentavos(produto.price)), detalhes, 'cart-item-price');
     const controles = criarElemento('div', undefined, bloco, 'cart-controls');
     criarElemento('span', 'Qtd:', controles);
     const entrada = criarElemento('input', undefined, controles);
@@ -469,7 +493,11 @@ function montarResumoCheckout() {
     if (!produto) continue;
     const linha = paraCentavos(produto.price) * item.quantity;
     subtotal += linha;
-    criarElemento('p', `${produto.name} · ${item.quantity} × ${dinheiro(paraCentavos(produto.price))} = ${dinheiro(linha)}`, resumo, 'checkout-line');
+    const linhaCheckout = criarElemento('div', undefined, resumo, 'checkout-line checkout-item');
+    criarMiniaturaProduto(produto, linhaCheckout, 'checkout-item-image');
+    const detalhes = criarElemento('div', undefined, linhaCheckout, 'checkout-item-details');
+    criarElemento('strong', produto.name, detalhes, 'checkout-item-name');
+    criarElemento('span', `${item.quantity} × ${dinheiro(paraCentavos(produto.price))} = ${dinheiro(linha)}`, detalhes, 'checkout-item-values');
   }
   const desconto = subtotal >= 30000 ? Math.floor((subtotal * 10 + 50) / 100) : 0;
   $('checkout-subtotal').textContent = dinheiro(subtotal);
