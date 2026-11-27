@@ -52,6 +52,10 @@ class Carrinho {
     return this.itens.find((item) => item.product_id === id)?.quantity || 0;
   }
 
+  estoqueDisponivel(produto) {
+    return Math.max(0, produto.stock - this.quantidade(produto.id));
+  }
+
   adicionar(produto) {
     if (produto.stock <= 0) throw new Error('Produto sem estoque.');
     this.alterar(produto.id, this.quantidade(produto.id) + 1);
@@ -230,10 +234,11 @@ function mostrarProdutos() {
     criarElemento('span', nomeCategoria || 'Tecnologia', conteudo, 'category-label');
     criarElemento('h3', produto.name, conteudo);
     criarElemento('p', dinheiro(paraCentavos(produto.price)), conteudo, 'price');
-    criarElemento('p', produto.stock ? `● ${produto.stock} em estoque` : '● Esgotado', conteudo, 'stock' + (produto.stock ? '' : ' out'));
-    const botao = criarElemento('button', produto.stock ? '🛒 Adicionar ao carrinho' : 'Indisponível', conteudo, 'primary');
+    const estoqueDisponivel = carrinho.estoqueDisponivel(produto);
+    criarElemento('p', estoqueDisponivel ? `● ${estoqueDisponivel} em estoque` : '● Esgotado', conteudo, 'stock' + (estoqueDisponivel ? '' : ' out'));
+    const botao = criarElemento('button', estoqueDisponivel ? '🛒 Adicionar ao carrinho' : 'Indisponível', conteudo, 'primary');
     botao.type = 'button';
-    botao.disabled = produto.stock <= 0 || carrinho.quantidade(produto.id) >= produto.stock;
+    botao.disabled = estoqueDisponivel <= 0;
     botao.addEventListener('click', () => {
       try {
         carrinho.adicionar(produto);
