@@ -129,7 +129,3 @@ npm test
 ```
 
 Os testes usam um banco separado com sufixo `_test`, recriado a partir de `schema.sql` e `seed.sql`; o banco `ecommerce` não é usado pelos testes. O usuário PostgreSQL precisa ter permissão para criar o banco de teste. A suíte cobre produtos, categorias, estoque, concorrência, transações, autenticação JWT, autorização, cadastro, pedidos, desconto, atomicidade e integração dos frontends.
-
-## Segurança
-
-Não publique `backend/.env`, senhas, tokens ou segredos reais. O `.env.example` é apenas um modelo para desenvolvimento. Em produção, use HTTPS, um `JWT_SECRET` forte e exclusivo, credenciais de banco próprias e origens CORS explicitamente permitidas.
